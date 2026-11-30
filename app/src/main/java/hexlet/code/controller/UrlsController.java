@@ -11,7 +11,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.sql.SQLException;
 import java.util.HashMap;
-import java.util.Map;
 
 public class UrlsController {
     private final UrlRepository urlRepository;
@@ -50,10 +49,7 @@ public class UrlsController {
         var id = ctx.pathParamAsClass("id", Long.class).get();
         var url = urlRepository.findById(id).orElse(null);
         if (url == null) {
-            ctx.status(HttpStatus.NOT_FOUND);
-            var model = new HashMap<String, Object>();
-            Flash.put(ctx, model);
-            ctx.render("errors/404.jte", model);
+            Flash.renderNotFound(ctx);
             return;
         }
         var model = new HashMap<String, Object>();

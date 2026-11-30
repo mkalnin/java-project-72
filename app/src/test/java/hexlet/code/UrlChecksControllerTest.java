@@ -180,6 +180,44 @@ class UrlChecksControllerTest extends AppTest {
     }
 
     @Test
+    void testCreateWithUnreachableUrl() {
+        runTest((server, client) -> {
+            var createResponse = client.post("/urls", "url=http://localhost:1");
+            var cookie = createResponse.headers().get("Set-Cookie").get(0).split(";")[0];
+            var url = urlRepository().findAll().get(0);
+
+            var response = client.post("/urls/" + url.getId() + "/checks", "",
+                    request -> request.header("Cookie", cookie));
+            assertThat(response.code()).isEqualTo(302);
+            assertThat(urlCheckRepository().findByUrlId(url.getId())).isEmpty();
+
+            var body = client.get("/urls/" + url.getId(), request -> request.header("Cookie", cookie))
+                    .body().string();
+            assertThat(body).contains("Произошла ошибка при проверке");
+        });
+    }
+
+    @Test
+    void testCreateWithoutH1AndDescription() {
+        mockServer.enqueue(new MockResponse()
+                .setBody("<html><head><title>Only title</title></head><body></body></html>")
+                .setResponseCode(200));
+
+        runTest((server, client) -> {
+            client.post("/urls", "url=" + serverUrl());
+            var url = urlRepository().findAll().get(0);
+            client.post("/urls/" + url.getId() + "/checks");
+
+            var checks = urlCheckRepository().findByUrlId(url.getId());
+            assertThat(checks).hasSize(1);
+            var check = checks.get(0);
+            assertThat(check.getTitle()).isEqualTo("Only title");
+            assertThat(check.getH1()).isNull();
+            assertThat(check.getDescription()).isNull();
+        });
+    }
+
+    @Test
     void testTruncate() {
         assertThat(UrlChecksController.truncate(null)).isEmpty();
         assertThat(UrlChecksController.truncate("short")).isEqualTo("short");

@@ -4,12 +4,10 @@ import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.UrlCheckRepository;
 import hexlet.code.repository.UrlRepository;
 import io.javalin.http.Context;
-import io.javalin.http.HttpStatus;
 import kong.unirest.Unirest;
 import org.jsoup.Jsoup;
 
 import java.sql.SQLException;
-import java.util.HashMap;
 
 public class UrlChecksController {
     private static final int MAX_TEXT_LENGTH = 200;
@@ -26,10 +24,7 @@ public class UrlChecksController {
         var id = ctx.pathParamAsClass("id", Long.class).get();
         var url = urlRepository.findById(id).orElse(null);
         if (url == null) {
-            ctx.status(HttpStatus.NOT_FOUND);
-            var model = new HashMap<String, Object>();
-            Flash.put(ctx, model);
-            ctx.render("errors/404.jte", model);
+            Flash.renderNotFound(ctx);
             return;
         }
 
