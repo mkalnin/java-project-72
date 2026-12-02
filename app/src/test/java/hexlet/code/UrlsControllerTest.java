@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -145,7 +146,7 @@ class UrlsControllerTest extends AppTest {
             checkRepository.save(new UrlCheck(url.getId(), 200, "Title", "H1", "Description"));
 
             var body = client.get("/urls").body().string();
-            var today = LocalDate.now().toString();
+            var today = LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
             assertThat(body).contains(today);
             assertThat(body).contains("200");
         });

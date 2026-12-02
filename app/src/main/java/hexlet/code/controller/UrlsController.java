@@ -3,12 +3,10 @@ package hexlet.code.controller;
 import hexlet.code.model.Url;
 import hexlet.code.repository.UrlCheckRepository;
 import hexlet.code.repository.UrlRepository;
+import hexlet.code.service.UrlService;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.sql.SQLException;
 import java.util.HashMap;
 
@@ -26,7 +24,7 @@ public class UrlsController {
         var lastCheckDates = new HashMap<Long, String>();
         var lastCheckStatuses = new HashMap<Long, String>();
         lastChecks.forEach((urlId, check) -> {
-            lastCheckDates.put(urlId, check.getCreatedAt().toLocalDateTime().toLocalDate().toString());
+            lastCheckDates.put(urlId, check.getCreatedAt().toString());
             lastCheckStatuses.put(urlId, check.getStatusCode().toString());
         });
 
@@ -61,9 +59,8 @@ public class UrlsController {
 
     public void create(Context ctx) throws SQLException {
         var input = ctx.formParam("url");
-        var normalized = normalize(input);
 
-        if (normalized == null) {
+        if (!UrlService.isValid(input)) {
             ctx.status(HttpStatus.UNPROCESSABLE_CONTENT);
             var model = new HashMap<String, Object>();
             model.put("flash", "Некорректный URL");
@@ -72,6 +69,8 @@ public class UrlsController {
             ctx.render("urls/new.jte", model);
             return;
         }
+
+        var normalized = UrlService.normalize(input).orElseThrow();
 
         var existing = urlRepository.findByName(normalized);
         if (existing.isPresent()) {
@@ -84,29 +83,5 @@ public class UrlsController {
         urlRepository.save(url);
         Flash.set(ctx, "Страница успешно добавлена", "success");
         ctx.redirect("/urls/" + url.getId());
-    }
-
-    private static String normalize(String input) {
-        if (input == null || input.isBlank()) {
-            return null;
-        }
-        try {
-            var uri = new URI(input.trim());
-            var url = uri.toURL();
-            var scheme = url.getProtocol();
-            if (scheme == null || !(scheme.equals("http") || scheme.equals("https"))) {
-                return null;
-            }
-            var host = url.getHost();
-            if (host == null || host.isBlank()) {
-                return null;
-            }
-            var port = url.getPort();
-            return port == -1
-                    ? scheme + "://" + host
-                    : scheme + "://" + host + ":" + port;
-        } catch (URISyntaxException | IllegalArgumentException | MalformedURLException e) {
-            return null;
-        }
     }
 }

@@ -17,7 +17,7 @@
             </tr>
             <tr class="border-b border-gray-200">
                 <td class="py-2 pr-4 font-medium">Дата создания</td>
-                <td class="py-2 pr-4">${url.getCreatedAt().toLocalDateTime().toLocalDate().toString()}</td>
+                <td class="py-2 pr-4">${hexlet.code.util.DateFormatter.format(url.getCreatedAt())}</td>
             </tr>
         </tbody>
     </table>
@@ -49,7 +49,7 @@
                     <td class="py-2 pr-4">${hexlet.code.controller.UrlChecksController.truncate(check.getH1())}</td>
                     <td class="py-2 pr-4">${hexlet.code.controller.UrlChecksController.truncate(check.getTitle())}</td>
                     <td class="py-2 pr-4">${hexlet.code.controller.UrlChecksController.truncate(check.getDescription())}</td>
-                    <td class="py-2 pr-4">${check.getCreatedAt().toLocalDateTime().toLocalDate().toString()}</td>
+                    <td class="py-2 pr-4">${hexlet.code.util.DateFormatter.format(check.getCreatedAt())}</td>
                 </tr>
             @endfor
         </tbody>

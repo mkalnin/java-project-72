@@ -3,6 +3,9 @@ setup: build-css
 
 build: setup
 
+lint:
+	./gradlew checkstyleMain checkstyleTest
+
 build-css:
 	npm ci
 	npm run build:css

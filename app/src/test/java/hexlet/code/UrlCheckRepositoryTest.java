@@ -8,7 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
-import java.sql.Timestamp;
+import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -64,7 +64,7 @@ class UrlCheckRepositoryTest {
     @Test
     void testSaveKeepsProvidedCreatedAt() throws SQLException {
         var url = createUrl("https://example.com");
-        var createdAt = Timestamp.valueOf("2020-01-01 10:00:00");
+        var createdAt = Instant.parse("2020-01-01T10:00:00Z");
         var check = new UrlCheck(url.getId(), 200, "Title", "H1", "Desc");
         check.setCreatedAt(createdAt);
 

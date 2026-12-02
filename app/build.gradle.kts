@@ -1,7 +1,10 @@
+import org.gradle.api.plugins.quality.Checkstyle
+
 plugins {
     application
     id("com.gradleup.shadow") version "8.3.6"
     jacoco
+    checkstyle
     id("org.sonarqube") version "7.5.0.8588"
 }
 
@@ -38,6 +41,20 @@ application {
 tasks.test {
     useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
+}
+
+checkstyle {
+    toolVersion = "10.21.0"
+    configFile = file("config/checkstyle/checkstyle.xml")
+    isIgnoreFailures = false
+    maxWarnings = 0
+}
+
+tasks.withType<Checkstyle>().configureEach {
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
 }
 
 tasks.jacocoTestReport {

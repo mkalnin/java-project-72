@@ -1,11 +1,10 @@
 package hexlet.code.controller;
 
-import hexlet.code.model.UrlCheck;
 import hexlet.code.repository.UrlCheckRepository;
 import hexlet.code.repository.UrlRepository;
+import hexlet.code.service.PageParser;
 import io.javalin.http.Context;
 import kong.unirest.Unirest;
-import org.jsoup.Jsoup;
 
 import java.sql.SQLException;
 
@@ -37,14 +36,7 @@ public class UrlChecksController {
                 return;
             }
 
-            var document = Jsoup.parse(response.getBody());
-            var title = document.title();
-            var h1Element = document.selectFirst("h1");
-            String h1 = h1Element == null ? null : h1Element.text();
-            var descriptionElement = document.selectFirst("meta[name=description]");
-            String description = descriptionElement == null ? null : descriptionElement.attr("content");
-
-            var check = new UrlCheck(id, statusCode, title, h1, description);
+            var check = PageParser.parse(id, statusCode, response.getBody());
             urlCheckRepository.save(check);
 
             Flash.set(ctx, "Страница успешно проверена", "success");

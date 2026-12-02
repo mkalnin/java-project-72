@@ -23,7 +23,7 @@
                     <td class="py-2 pr-4"><a href="/urls/${url.getId()}" class="text-blue-600 hover:underline">${url.getName()}</a></td>
                     <td class="py-2 pr-4">${lastCheckDates.getOrDefault(url.getId(), "")}</td>
                     <td class="py-2 pr-4">${lastCheckStatuses.getOrDefault(url.getId(), "")}</td>
-                    <td class="py-2 pr-4">${url.getCreatedAt().toLocalDateTime().toLocalDate().toString()}</td>
+                    <td class="py-2 pr-4">${hexlet.code.util.DateFormatter.format(url.getCreatedAt())}</td>
                 </tr>
             @endfor
         </tbody>

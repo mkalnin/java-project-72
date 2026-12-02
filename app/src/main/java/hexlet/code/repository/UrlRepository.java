@@ -6,6 +6,7 @@ import javax.sql.DataSource;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -20,11 +21,11 @@ public class UrlRepository extends BaseRepository {
         var sql = "INSERT INTO urls (name, created_at) VALUES (?, ?)";
         try (var connection = dataSource.getConnection();
              var statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            var createdAt = url.getCreatedAt() == null
-                    ? new Timestamp(System.currentTimeMillis())
+            Instant createdAt = url.getCreatedAt() == null
+                    ? Instant.now()
                     : url.getCreatedAt();
             statement.setString(1, url.getName());
-            statement.setTimestamp(2, createdAt);
+            statement.setTimestamp(2, Timestamp.from(createdAt));
             statement.executeUpdate();
 
             try (var generatedKeys = statement.getGeneratedKeys()) {
@@ -81,7 +82,7 @@ public class UrlRepository extends BaseRepository {
         return new Url(
                 resultSet.getLong("id"),
                 resultSet.getString("name"),
-                resultSet.getTimestamp("created_at")
+                resultSet.getTimestamp("created_at").toInstant()
         );
     }
 }

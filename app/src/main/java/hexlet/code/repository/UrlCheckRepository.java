@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -24,15 +25,15 @@ public class UrlCheckRepository extends BaseRepository {
                 + "VALUES (?, ?, ?, ?, ?, ?)";
         try (var connection = dataSource.getConnection();
              var statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            var createdAt = check.getCreatedAt() == null
-                    ? new Timestamp(System.currentTimeMillis())
+            Instant createdAt = check.getCreatedAt() == null
+                    ? Instant.now()
                     : check.getCreatedAt();
             statement.setLong(1, check.getUrlId());
             statement.setInt(2, check.getStatusCode());
             statement.setString(3, check.getH1());
             statement.setString(4, check.getTitle());
             statement.setString(5, check.getDescription());
-            statement.setTimestamp(6, createdAt);
+            statement.setTimestamp(6, Timestamp.from(createdAt));
             statement.executeUpdate();
 
             try (var generatedKeys = statement.getGeneratedKeys()) {
@@ -100,7 +101,7 @@ public class UrlCheckRepository extends BaseRepository {
                 resultSet.getString("h1"),
                 resultSet.getString("description"),
                 resultSet.getLong("url_id"),
-                resultSet.getTimestamp("created_at")
+                resultSet.getTimestamp("created_at").toInstant()
         );
     }
 }

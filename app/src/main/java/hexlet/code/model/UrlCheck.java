@@ -1,6 +1,6 @@
 package hexlet.code.model;
 
-import java.sql.Timestamp;
+import java.time.Instant;
 
 public class UrlCheck {
     private Long id;
@@ -9,7 +9,7 @@ public class UrlCheck {
     private String h1;
     private String description;
     private Long urlId;
-    private Timestamp createdAt;
+    private Instant createdAt;
 
     public UrlCheck() {
     }
@@ -23,7 +23,7 @@ public class UrlCheck {
     }
 
     public UrlCheck(Long id, Integer statusCode, String title, String h1, String description,
-                    Long urlId, Timestamp createdAt) {
+                    Long urlId, Instant createdAt) {
         this.id = id;
         this.statusCode = statusCode;
         this.title = title;
@@ -81,11 +81,11 @@ public class UrlCheck {
         this.urlId = urlId;
     }
 
-    public Timestamp getCreatedAt() {
+    public Instant getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Timestamp createdAt) {
+    public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 }

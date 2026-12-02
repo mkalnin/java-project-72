@@ -39,13 +39,15 @@ class UrlChecksControllerTest extends AppTest {
         return mockServer.url("/").toString();
     }
 
+    private void enqueuePage(String fixture, int statusCode) {
+        mockServer.enqueue(new MockResponse()
+                .setBody(readFixture(fixture))
+                .setResponseCode(statusCode));
+    }
+
     @Test
     void testCreate() {
-        mockServer.enqueue(new MockResponse()
-                .setBody("<html><head><title>Test title</title>"
-                        + "<meta name=\"description\" content=\"Test description\"></head>"
-                        + "<body><h1>Test h1</h1></body></html>")
-                .setResponseCode(200));
+        enqueuePage("page.html", 200);
 
         runTest((server, client) -> {
             client.post("/urls", "url=" + serverUrl());
@@ -68,11 +70,7 @@ class UrlChecksControllerTest extends AppTest {
 
     @Test
     void testCreateShowsCheckOnUrlPage() {
-        mockServer.enqueue(new MockResponse()
-                .setBody("<html><head><title>Test title</title>"
-                        + "<meta name=\"description\" content=\"Test description\"></head>"
-                        + "<body><h1>Test h1</h1></body></html>")
-                .setResponseCode(200));
+        enqueuePage("page.html", 200);
 
         runTest((server, client) -> {
             client.post("/urls", "url=" + serverUrl());
@@ -125,9 +123,7 @@ class UrlChecksControllerTest extends AppTest {
 
     @Test
     void testCreateShowsSuccessFlash() {
-        mockServer.enqueue(new MockResponse()
-                .setBody("<html><head><title>Title</title></head><body></body></html>")
-                .setResponseCode(200));
+        enqueuePage("page-with-title.html", 200);
 
         runTest((server, client) -> {
             var createResponse = client.post("/urls", "url=" + serverUrl());
@@ -161,12 +157,7 @@ class UrlChecksControllerTest extends AppTest {
 
     @Test
     void testLongValuesAreTruncated() {
-        var longText = "a".repeat(250);
-        mockServer.enqueue(new MockResponse()
-                .setBody("<html><head><title>" + longText + "</title>"
-                        + "<meta name=\"description\" content=\"" + longText + "\"></head>"
-                        + "<body><h1>" + longText + "</h1></body></html>")
-                .setResponseCode(200));
+        enqueuePage("page-with-long-values.html", 200);
 
         runTest((server, client) -> {
             client.post("/urls", "url=" + serverUrl());
@@ -199,9 +190,7 @@ class UrlChecksControllerTest extends AppTest {
 
     @Test
     void testCreateWithoutH1AndDescription() {
-        mockServer.enqueue(new MockResponse()
-                .setBody("<html><head><title>Only title</title></head><body></body></html>")
-                .setResponseCode(200));
+        enqueuePage("page-without-h1-and-description.html", 200);
 
         runTest((server, client) -> {
             client.post("/urls", "url=" + serverUrl());
